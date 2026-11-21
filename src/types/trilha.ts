@@ -58,4 +58,24 @@ export interface User {
   name: string
   email: string
   role: Role
+  photoUrl?: string
+  curso?: string
+}
+
+export interface UserProfileData {
+  userId: string
+  nome: string
+  email: string
+  curso?: string
+  photoUrl?: string
+  updatedAt?: string
+}
+
+export interface UpdateProfilePayload {
+  userId: string
+  nome: string
+  email: string
+  curso: string
+  photoBase64: string | null
+  photoUrl: string
 }

@@ -42,7 +42,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(newUser)
   }
 
-  // NOVA FUNÇÃO: Processa o login vindo do Google Auth (Google Identity Services)
+  // Processa o login vindo do Google Auth (Google Identity Services)
   const loginWithGoogle = (credentialResponse: any) => {
     try {
       const token = credentialResponse.credential
@@ -66,6 +66,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         name: googleData.name,
         email: googleData.email,
         role: 'DISCENTE', // Por padrão entra como Discente na trilha
+        photoUrl: googleData.picture || undefined,
       }
 
       // Salva o token JWT cru no Local Storage para atender ao requisito do Print de Inspeção
@@ -74,6 +75,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (e) {
       console.error('Erro ao processar o token do Google', e)
     }
+  }
+
+  const updateUser = (updatedData: Partial<User>) => {
+    setUser((prev) => {
+      if (!prev) return null
+      return {
+        ...prev,
+        ...updatedData,
+      }
+    })
   }
 
   const logout = () => {
@@ -87,7 +98,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         user,
         isAuthenticated: !!user,
         login,
-        loginWithGoogle, // Exportando para o contexto
+        loginWithGoogle,
+        updateUser,
         logout,
       }}
     >

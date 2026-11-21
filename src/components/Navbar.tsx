@@ -13,6 +13,7 @@ import {
   LogOut,
   Sparkles,
   MapPin,
+  User as UserIcon,
 } from 'lucide-react'
 
 interface NavbarProps {
@@ -68,7 +69,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Brand & Contextual Nav Links */}
         <div className="flex items-center gap-3 sm:gap-6 min-w-0">
           <NavLink
-            to={isAluno ? '/' : '/admin'}
+            to={isAluno ? '/aluno' : '/admin'}
             className="flex items-center gap-2.5 shrink-0 focus:outline-none"
             title="Página Inicial"
           >
@@ -87,8 +88,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <nav className="flex items-center gap-1.5 sm:gap-2">
             {isAluno ? (
               <NavLink
-                to="/"
-                end
+                to="/aluno"
                 className={({ isActive }) =>
                   `flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                     isActive
@@ -103,7 +103,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             ) : (
               <NavLink
                 to="/admin"
-                end
                 className={({ isActive }) =>
                   `flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                     isActive
@@ -116,6 +115,21 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span>Painel Docente & IA</span>
               </NavLink>
             )}
+
+            {/* Acesso rápido a Meu Perfil */}
+            <NavLink
+              to="/profile"
+              className={({ isActive }) =>
+                `flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  isActive
+                    ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
+                    : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                }`
+              }
+            >
+              <UserIcon className="w-3.5 h-3.5 text-purple-400" />
+              <span>Meu Perfil</span>
+            </NavLink>
           </nav>
         </div>
 
@@ -173,24 +187,46 @@ export const Navbar: React.FC<NavbarProps> = ({
             {soundEnabled ? <Volume2 className="w-4 h-4 text-purple-400" /> : <VolumeX className="w-4 h-4 text-slate-500" />}
           </button>
 
-          {/* User Profile Badge */}
-          <div className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-slate-900/90 border border-slate-800 text-xs">
-            <div className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold text-white ${
-              isAluno ? 'bg-purple-600' : 'bg-indigo-600'
-            }`}>
-              {isAluno ? '🎓' : '👨‍🏫'}
-            </div>
+          {/* User Profile Badge (Acesso Rápido a /profile) */}
+          <NavLink
+            to="/profile"
+            className={({ isActive }) =>
+              `flex items-center gap-2 px-2.5 py-1 rounded-xl transition-all border ${
+                isActive
+                  ? 'bg-purple-500/20 border-purple-500/40 ring-1 ring-purple-500/30'
+                  : 'bg-slate-900/90 border-slate-800 hover:border-purple-500/30 hover:bg-slate-800/80'
+              }`
+            }
+            title="Acessar Meu Perfil"
+          >
+            {user.photoUrl ? (
+              <img
+                src={user.photoUrl}
+                alt={user.name}
+                className="w-6 h-6 rounded-lg object-cover ring-1 ring-purple-400/50"
+              />
+            ) : (
+              <div
+                className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold text-white ${
+                  isAluno ? 'bg-purple-600' : 'bg-indigo-600'
+                }`}
+              >
+                {isAluno ? '🎓' : '👨‍🏫'}
+              </div>
+            )}
             <div className="hidden sm:block text-left leading-tight">
               <span className="font-bold text-white block text-[11px] truncate max-w-[120px]">
                 {user.name}
               </span>
-              <span className={`text-[10px] font-semibold uppercase ${
-                isAluno ? 'text-purple-400' : 'text-indigo-400'
-              }`}>
+              <span
+                className={`text-[10px] font-semibold uppercase ${
+                  isAluno ? 'text-purple-400' : 'text-indigo-400'
+                }`}
+              >
                 {isAluno ? 'Aluno' : 'Professor'}
               </span>
             </div>
-          </div>
+          </NavLink>
 
           {/* Botão de Sair (Logout) */}
           <button

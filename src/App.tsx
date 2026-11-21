@@ -9,6 +9,7 @@ import { DocenteView } from './components/DocenteView'
 import { ArchitectureFooter } from './components/ArchitectureFooter'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { LoginPage } from './pages/LoginPage'
+import { ProfilePage } from './pages/ProfilePage'
 import { AuthProvider } from './context/AuthContext'
 import { useAuth } from './context/useAuth'
 import { playSound } from './utils/audio'
@@ -138,8 +139,8 @@ function MainApp() {
   // Mensagem de bloqueio por tentativa de acesso cruzado
   const unauthorizedMessage = (location.state as { message?: string })?.message
 
-  // Na raiz '/' agora fica a LoginPage, logo a navbar só oculta se estivermos estritamente em '/'
-  const isLoginPage = location.pathname === '/'
+  // Na raiz '/' ou '/login' fica a LoginPage, logo a navbar só oculta se estivermos em uma delas
+  const isLoginPage = location.pathname === '/' || location.pathname === '/login'
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 antialiased font-sans flex flex-col justify-between">
@@ -182,6 +183,7 @@ function MainApp() {
         <Routes>
           {/* Rota Raiz (Página de Login Oficial) */}
           <Route path="/" element={<LoginPage />} />
+          <Route path="/login" element={<LoginPage />} />
 
           {/* Rota do Aluno (Discente): Protegida exclusivamente para DISCENTE */}
           <Route
@@ -267,6 +269,16 @@ function MainApp() {
                   soundEnabled={soundEnabled}
                   onPreviewModule={(mod) => setActiveStudyModule(mod)}
                 />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Rota de Perfil do Usuário: Acessível por Aluno e Professor */}
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute allowedRoles={['DISCENTE', 'DOCENTE']}>
+                <ProfilePage />
               </ProtectedRoute>
             }
           />
