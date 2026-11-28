@@ -7,6 +7,7 @@ import { DuolingoPath } from './components/DuolingoPath'
 import { ModuleStudyModal } from './components/ModuleStudyModal'
 import { DocenteView } from './components/DocenteView'
 import { ArchitectureFooter } from './components/ArchitectureFooter'
+import { TutorTrilhaLingoChat } from './components/TutorTrilhaLingoChat'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { LoginPage } from './pages/LoginPage'
 import { ProfilePage } from './pages/ProfilePage'
@@ -298,6 +299,14 @@ function MainApp() {
               setActiveStudyModule((prev) => (prev ? { ...prev, completed: true, score } : null))
             }}
             soundEnabled={soundEnabled}
+          />
+        )}
+
+        {/* Widget flutuante do Tutor IA */}
+        {!isLoginPage && (
+          <TutorTrilhaLingoChat
+            userId={user?.email || 'midhia.elias@alunos.ufersa.edu.br'}
+            nomeAluno={user?.name || 'Midhiã'}
           />
         )}
       </main>
