@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { AlertCircle, ArrowRight, Brain, LoaderCircle, ShieldCheck } from 'lucide-react'
 import { useAuth } from '../context/useAuth'
-import { completeCognitoLogin, startCognitoLogin } from '../services/cognitoAuth'
+import { completeCognitoLogin, consumeRequestedRole, startCognitoLogin, userFromCognitoIdToken } from '../services/cognitoAuth'
+import type { Role } from '../types/trilha'
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate()
@@ -30,8 +31,18 @@ export const LoginPage: React.FC = () => {
     void completeCognitoLogin()
       .then((idToken) => {
         if (!idToken) return
+        const requestedRole = consumeRequestedRole()
+        const authenticatedUser = userFromCognitoIdToken(idToken)
         loginWithCognito(idToken)
         window.history.replaceState({}, document.title, window.location.pathname)
+        if (requestedRole === 'DOCENTE' && authenticatedUser.role !== 'DOCENTE') {
+          navigate('/aluno', {
+            replace: true,
+            state: {
+              message: 'Conta Google criada no Amazon Cognito. O acesso de professor exige que um administrador adicione sua conta ao grupo DOCENTE no Cognito. Até essa aprovação, seu acesso permanece como aluno.',
+            },
+          })
+        }
       })
       .catch((reason: unknown) => {
         setError(reason instanceof Error ? reason.message : 'Não foi possível concluir o login Cognito.')
@@ -39,11 +50,11 @@ export const LoginPage: React.FC = () => {
       .finally(() => setLoading(false))
   }, [loginWithCognito])
 
-  async function entrarComCognito() {
+  async function entrarComCognito(requestedRole: Role) {
     setError(null)
     setLoading(true)
     try {
-      await startCognitoLogin()
+      await startCognitoLogin(requestedRole)
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Não foi possível abrir o login Cognito.')
       setLoading(false)
@@ -71,16 +82,26 @@ export const LoginPage: React.FC = () => {
           )}
           <div className="space-y-4 text-center">
             <ShieldCheck className="w-8 h-8 text-emerald-400 mx-auto" />
-            <h2 className="text-lg font-bold text-white">Entre com o Amazon Cognito</h2>
+            <h2 className="text-lg font-bold text-white">Criar conta ou entrar</h2>
             <p className="text-sm text-slate-400">A autenticação é concluída pelo Cognito. O token JWT será usado nas chamadas protegidas da API.</p>
+            <p className="text-sm text-slate-400">No primeiro acesso, o Cognito cria sua conta usando o Google. Escolha como deseja acessar:</p>
             <button
               type="button"
-              onClick={() => void entrarComCognito()}
+              onClick={() => void entrarComCognito('DISCENTE')}
               disabled={loading}
               className="w-full py-3 px-4 rounded-xl bg-white hover:bg-gray-100 disabled:opacity-60 font-bold text-sm text-slate-800 shadow-lg transition-all flex items-center justify-center gap-3 cursor-pointer"
             >
-              {loading ? <LoaderCircle className="w-5 h-5 animate-spin" /> : <><span>Continuar com Google via Cognito</span><ArrowRight className="w-4 h-4" /></>}
+              {loading ? <LoaderCircle className="w-5 h-5 animate-spin" /> : <><span>Criar conta / entrar como aluno</span><ArrowRight className="w-4 h-4" /></>}
             </button>
+            <button
+              type="button"
+              onClick={() => void entrarComCognito('DOCENTE')}
+              disabled={loading}
+              className="w-full py-3 px-4 rounded-xl border border-purple-500/50 bg-purple-500/10 hover:bg-purple-500/20 disabled:opacity-60 font-bold text-sm text-purple-200 transition-all flex items-center justify-center gap-3 cursor-pointer"
+            >
+              {loading ? <LoaderCircle className="w-5 h-5 animate-spin" /> : <><span>Entrar como professor</span><ArrowRight className="w-4 h-4" /></>}
+            </button>
+            <p className="text-xs text-slate-500">O perfil de professor só é liberado pelo grupo DOCENTE do Amazon Cognito. Escolher essa opção não concede privilégios automaticamente.</p>
           </div>
         </div>
         <p className="text-center text-xs text-slate-500">Login e tokens fornecidos pelo Amazon Cognito.</p>

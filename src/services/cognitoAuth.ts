@@ -19,6 +19,7 @@ type CognitoClaims = Record<string, unknown> & {
 const TOKEN_KEY = 'trilhalingocognito.tokens'
 const STATE_KEY = 'trilhalingocognito.oauth-state'
 const VERIFIER_KEY = 'trilhalingocognito.pkce-verifier'
+const REQUESTED_ROLE_KEY = 'trilhalingocognito.requested-role'
 
 const clientId = import.meta.env.VITE_COGNITO_CLIENT_ID || '7gapkbu6ro5lnlanrg18n8915i'
 const hostedUiDomain = (import.meta.env.VITE_COGNITO_DOMAIN ||
@@ -89,11 +90,12 @@ function clearOAuthState(): void {
   sessionStorage.removeItem(VERIFIER_KEY)
 }
 
-export async function startCognitoLogin(): Promise<void> {
+export async function startCognitoLogin(requestedRole: Role = 'DISCENTE'): Promise<void> {
   const state = randomVerifier()
   const verifier = randomVerifier()
   sessionStorage.setItem(STATE_KEY, state)
   sessionStorage.setItem(VERIFIER_KEY, verifier)
+  sessionStorage.setItem(REQUESTED_ROLE_KEY, requestedRole)
 
   const authorizeUrl = new URL(`${hostedUiDomain}/oauth2/authorize`)
   authorizeUrl.search = new URLSearchParams({
@@ -107,6 +109,12 @@ export async function startCognitoLogin(): Promise<void> {
     code_challenge_method: 'S256',
   }).toString()
   window.location.assign(authorizeUrl.toString())
+}
+
+export function consumeRequestedRole(): Role | null {
+  const value = sessionStorage.getItem(REQUESTED_ROLE_KEY)
+  sessionStorage.removeItem(REQUESTED_ROLE_KEY)
+  return value === 'DOCENTE' || value === 'DISCENTE' ? value : null
 }
 
 export async function completeCognitoLogin(): Promise<string | null> {
@@ -206,6 +214,7 @@ export function getCurrentCognitoUser(): User | null {
 
 export function logoutCognito(): void {
   sessionStorage.removeItem(TOKEN_KEY)
+  sessionStorage.removeItem(REQUESTED_ROLE_KEY)
   clearOAuthState()
   const logoutUrl = new URL(`${hostedUiDomain}/logout`)
   logoutUrl.search = new URLSearchParams({ client_id: clientId, logout_uri: redirectUri() }).toString()
