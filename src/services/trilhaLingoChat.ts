@@ -1,20 +1,24 @@
+import { getCognitoIdToken } from './cognitoAuth'
+
 export interface ChatApiResponse {
     message: string;
     userId: string;
     historyLength?: number;
 }
 
-const CHATBOT_ENDPOINT =
-    "https://chat.midhia.mestre.web.ufersa.dev.br/proxy";
+const CHATBOT_ENDPOINT = import.meta.env.VITE_CHAT_API_URL ||
+    'https://chat.midhia.mestre.web.ufersa.dev.br/chatbot'
 
 export async function enviarMensagemTutor(
     userId: string,
     chat: string
 ): Promise<ChatApiResponse> {
+    const idToken = await getCognitoIdToken()
     const response = await fetch(CHATBOT_ENDPOINT, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
+            Authorization: `Bearer ${idToken}`,
         },
         body: JSON.stringify({
             userId: userId.trim() || "midhia.elias@alunos.ufersa.edu.br",

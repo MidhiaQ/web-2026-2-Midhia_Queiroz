@@ -26,8 +26,8 @@ export const ProfilePage: React.FC = () => {
   const { user, updateUser } = useAuth()
   const navigate = useNavigate()
 
-  // Chave de identificação do usuário (email ou id)
-  const currentUserId = user?.email || user?.id || ''
+  // A API usa o sub do token Cognito como chave estável do perfil.
+  const currentUserId = user?.id || ''
 
   // Estados do formulário pré-inicializados com os dados da sessão atual
   const [nome, setNome] = useState<string>(() => user?.name || '')
@@ -577,7 +577,7 @@ export const ProfilePage: React.FC = () => {
                 Informações de Integração AWS:
               </span>
               <p className="text-[11px] leading-relaxed">
-                Ao salvar, a requisição <strong>PUT</strong> envia os dados cadastrais diretamente para o <strong>Amazon API Gateway</strong>. Se uma nova foto tiver sido carregada, ela é processada e armazenada no <strong>Amazon S3</strong> no bucket <code>midhia-profile-2026.2</code>, gerando uma URL pública permanente que é salva no <strong>Amazon DynamoDB</strong>.
+                Ao salvar, a requisição <strong>PUT</strong> envia os dados cadastrais ao <strong>Amazon API Gateway</strong> com token Cognito. Se uma nova foto tiver sido carregada, ela é armazenada no <strong>Amazon S3</strong> no bucket <code>midhia-profile-2026.2</code>; o acesso usa uma URL assinada temporária.
               </p>
             </div>
 

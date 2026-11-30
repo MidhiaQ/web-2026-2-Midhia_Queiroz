@@ -305,7 +305,7 @@ function MainApp() {
         {/* Widget flutuante do Tutor IA */}
         {!isLoginPage && (
           <TutorTrilhaLingoChat
-            userId={user?.email || 'midhia.elias@alunos.ufersa.edu.br'}
+            userId={user?.id || ''}
             nomeAluno={user?.name || 'Midhiã'}
           />
         )}
