@@ -5,7 +5,7 @@ export interface ChatApiResponse {
 }
 
 const CHATBOT_ENDPOINT =
-    "https://v513guh0n6.execute-api.us-east-1.amazonaws.com/Prod/chatbot";
+    "https://chat.midhia.mestre.web.ufersa.dev.br/proxy";
 
 export async function enviarMensagemTutor(
     userId: string,
