@@ -20,6 +20,7 @@ import {
   Edit3,
 } from 'lucide-react'
 import { playSound } from '../utils/audio'
+import { publishModule, removePublishedModule } from '../services/contentApi'
 
 interface DocenteViewProps {
   modules: Module[]
@@ -41,6 +42,7 @@ export const DocenteView: React.FC<DocenteViewProps> = ({
   const [isGenerating, setIsGenerating] = useState<boolean>(false)
   const [generationStep, setGenerationStep] = useState<string>('')
   const [successMessage, setSuccessMessage] = useState<string>('')
+  const [saveError, setSaveError] = useState<string>('')
   const [formErrors, setFormErrors] = useState<{
     subjectTitle?: string
     materialText?: string
@@ -253,7 +255,7 @@ Mensagens que falham repetidamente após um número configurado de tentativas (m
     setTimeout(() => setGenerationStep(steps[2]), 1600)
     setTimeout(() => setGenerationStep(steps[3]), 2400)
 
-    setTimeout(() => {
+    setTimeout(async () => {
       const newModuleId = Date.now()
       const newOrder = modules.length + 1
 
@@ -669,7 +671,16 @@ isolation: "Subnets & SecurityGroups"`,
         }),
       }
 
-      setModules((prev) => [...prev, newModule])
+      try {
+        await publishModule(newModule)
+        setModules((prev) => [...prev, newModule])
+        setSaveError('')
+      } catch (error) {
+        setSaveError(error instanceof Error ? error.message : 'NÃ£o foi possÃ­vel salvar o conteÃºdo na nuvem.')
+        setIsGenerating(false)
+        setGenerationStep('')
+        return
+      }
       setIsGenerating(false)
       setGenerationStep('')
       setSuccessMessage(`Novo módulo "${newModule.title}" gerado com sucesso a partir do material enviado!`)
@@ -685,12 +696,19 @@ isolation: "Subnets & SecurityGroups"`,
   }
 
   // Handle delete module
-  const handleDeleteModule = (id: number) => {
+  const handleDeleteModule = async (id: number) => {
     if (modules.length <= 1) {
       alert('A trilha precisa conter pelo menos 1 módulo.')
       return
     }
-    setModules((prev) => prev.filter((m) => m.id !== id))
+    try {
+      await removePublishedModule(id)
+      setModules((prev) => prev.filter((m) => m.id !== id))
+      setSaveError('')
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'NÃ£o foi possÃ­vel remover o conteÃºdo da nuvem.')
+      return
+    }
     playSound('click', soundEnabled)
   }
 
@@ -1202,6 +1220,12 @@ isolation: "Subnets & SecurityGroups"`,
               <div className="p-4 rounded-2xl bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center gap-2 animate-in fade-in">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                 <span>{successMessage}</span>
+              </div>
+            )}
+            {saveError && (
+              <div className="p-4 rounded-2xl bg-rose-950/60 border border-rose-500/40 text-rose-300 text-xs font-bold flex items-center gap-2" role="alert">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{saveError}</span>
               </div>
             )}
           </div>

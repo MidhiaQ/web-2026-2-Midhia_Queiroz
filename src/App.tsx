@@ -13,6 +13,7 @@ import { LoginPage } from './pages/LoginPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { AuthProvider } from './context/AuthContext'
 import { useAuth } from './context/useAuth'
+import { getPublishedModules } from './services/contentApi'
 import { playSound } from './utils/audio'
 import { RotateCcw, ShieldAlert } from 'lucide-react'
 
@@ -36,6 +37,21 @@ function MainApp() {
     }
     return INITIAL_MODULES
   })
+
+  // Conteudos publicados pelo docente ficam no DynamoDB e aparecem para qualquer aluno autenticado.
+  useEffect(() => {
+    if (!user) return
+    void getPublishedModules()
+      .then((published) => {
+        if (!published.length) return
+        setModules((current) => {
+          const byId = new Map(current.map((module) => [String(module.id), module]))
+          for (const module of published) byId.set(String(module.id), module)
+          return Array.from(byId.values()).sort((a, b) => a.order - b.order)
+        })
+      })
+      .catch((error) => console.error('Falha ao carregar conteudos publicados:', error))
+  }, [user?.id])
 
   // Initialize student stats
   const [stats, setStats] = useState<StudentStats>(() => {
