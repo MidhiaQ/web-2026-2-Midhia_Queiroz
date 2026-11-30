@@ -20,7 +20,7 @@ const TOKEN_KEY = 'trilhalingocognito.tokens'
 const STATE_KEY = 'trilhalingocognito.oauth-state'
 const VERIFIER_KEY = 'trilhalingocognito.pkce-verifier'
 
-const clientId = import.meta.env.VITE_COGNITO_CLIENT_ID || '1tb6qmngq2o4dh0bvk2317tj3h'
+const clientId = import.meta.env.VITE_COGNITO_CLIENT_ID || '7gapkbu6ro5lnlanrg18n8915i'
 const hostedUiDomain = (import.meta.env.VITE_COGNITO_DOMAIN ||
   'https://us-east-1nrjdtbnce.auth.us-east-1.amazoncognito.com').replace(/\/$/, '')
 

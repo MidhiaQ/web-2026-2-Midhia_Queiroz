@@ -32,7 +32,7 @@ O login usa Authorization Code com PKCE no Hosted UI do Amazon Cognito e envia o
 
 ## Configuração que depende do AWS e da UFERSA
 
-1. No User Pool `us-east-1_nrjdtbnce`, habilite Google e Authorization Code Grant. Inclua `openid`, `email` e `phone` como escopos e habilite PKCE no app client.
+1. O User Pool `us-east-1_NRJdtbnCe` já tem o app client público `7gapkbu6ro5lnlanrg18n8915i`, sem client secret, com Google, Authorization Code Grant, PKCE e escopos `openid`, `email` e `phone`.
 2. Cadastre `https://www.midhia.mestre.web.ufersa.dev.br` e `http://localhost:5173` como callback e sign-out URLs.
 3. No Amplify, associe o domínio `www.midhia.mestre.web.ufersa.dev.br` ao app e configure as variáveis acima.
 4. No API Gateway, crie os domínios regionais `api.midhia.mestre.web.ufersa.dev.br` e `chat.midhia.mestre.web.ufersa.dev.br`, usando certificado ACM válido em `us-east-1`, e mapeie ambos ao estágio `Prod` da API. Os registros DNS devem apontar para os alvos regionais fornecidos pelo API Gateway.
