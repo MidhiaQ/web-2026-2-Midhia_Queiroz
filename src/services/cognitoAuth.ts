@@ -104,6 +104,7 @@ export async function startCognitoLogin(requestedRole: Role = 'DISCENTE'): Promi
     scope: 'openid email phone',
     redirect_uri: redirectUri(),
     identity_provider: 'Google',
+    prompt: 'select_account',
     state,
     code_challenge: await sha256Base64Url(verifier),
     code_challenge_method: 'S256',
